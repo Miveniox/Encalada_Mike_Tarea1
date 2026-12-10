@@ -1,49 +1,26 @@
-# Semana 1 — Infraestructura reproducible con Bicep
+# S1- Tarea: Implementación de infraestructura reproducible con Bicep — Blob Storage Seguro y Soft Delete
 
-Ejemplo didáctico original de apoyo a los **tres materiales propios** y la **Tarea 1** de la asignatura *Automatización y Entrega Continua en la Nube*. Mantiene el código en GitHub gratuito y utiliza **exclusivamente el entorno autorizado del laboratorio AZ-400** para operaciones de Azure.
+## Descripción de la solución
 
-## Estructura
+Se amplió la plantilla modular de Azure Bicep ([main.bicep](main.bicep) y [modules/storage.bicep](modules/storage.bicep)) para reutilizar una única definición de infraestructura en los entornos **DEV** y **TEST** mediante archivos `.bicepparam`:
 
-- `main.bicep`: parámetros, validación de entornos, nombre estable, etiquetas y módulo reutilizable.
-- `modules/storage.bicep`: cuenta StorageV2 de ejemplo con HTTPS y TLS mínimo.
-- `params/dev.bicepparam` y `params/test.bicepparam`: dos configuraciones de entorno.
+- **Seguridad preservada en la Storage Account:** `supportsHttpsTrafficOnly: true`, `minimumTlsVersion: 'TLS1_2'` y `allowBlobPublicAccess: false`.
+- **Contenedor privado:** recurso `Microsoft.Storage/storageAccounts/blobServices/containers` (`datos-privados` por defecto) configurado con `publicAccess: 'None'`.
+- **Blob Soft Delete parametrizado:** recurso `Microsoft.Storage/storageAccounts/blobServices` (`default`) con `deleteRetentionPolicy.enabled: true` y retención configurable (`blobSoftDeleteDays`, rango `1`–`365` días).
 
-## Prerrequisitos
+## Configuración inicial y final de los entornos
 
-1. Git y cuenta gratuita GitHub para versionar el código.
-2. VS Code con extensión Bicep y Azure CLI con Bicep habilitado (o las herramientas disponibles en el laboratorio).
-3. Acceso **asignado por la UDLA** al laboratorio AZ-400 «Deployments using Azure Bicep templates». Los estudiantes no necesitan una suscripción personal.
+| Entorno | Archivo de parámetros | Retención inicial | Retención final | Contenedor privado |
+| :--- | :--- | :---: | :---: | :--- |
+| **DEV** | `params/dev.bicepparam` | 7 días | **7 días** | `datos-privados` (`publicAccess: 'None'`) |
+| **TEST** | `params/test.bicepparam` | 14 días | **30 días** | `datos-privados` (`publicAccess: 'None'`) |
 
-## Comprobación local (sin crear recursos)
+## Resultados obtenidos
 
-```bash
-az bicep version
-az bicep build --file main.bicep
-az bicep lint --file main.bicep
-az bicep build-params --file params/dev.bicepparam
-```
+- **Reutilización de plantilla:** una única plantilla y módulo parametrizado gestionan ambos entornos sin duplicación de código.
+- **Validación local:** `bicep build`, `bicep build-params` y `bicep lint` ejecutados sin errores ni advertencias sobre `main.bicep`, `params/dev.bicepparam` y `params/test.bicepparam`.
+- **Control de cambios con Bicep Snapshot:** mediante los snapshots en `params/dev.snapshot.json` y `params/test.snapshot.json`, se verificó que el cambio de retención de `14` a `30` días afectó únicamente al entorno **TEST**, manteniendo **DEV** sin modificaciones.
 
-> `build` y `lint` son comprobaciones locales. No prueban permisos ni existencia del grupo de recursos.
+## Video de demostración (OneDrive)
 
-## Comprobación y ejecución en laboratorio autorizado
-
-Reemplazar **`<RG_LAB>`** por el grupo de recursos asignado. Ejecutar solo cuando el laboratorio esté disponible y según sus instrucciones.
-
-```bash
-az account show --output table
-az deployment group validate --resource-group <RG_LAB> --parameters params/dev.bicepparam
-az deployment group what-if --resource-group <RG_LAB> --parameters params/dev.bicepparam
-az deployment group create --resource-group <RG_LAB> --parameters params/dev.bicepparam
-```
-
-Para pruebas repetir con `params/test.bicepparam`, únicamente si el entorno de laboratorio lo permite. Guardar evidencias de compilación, linter, `what-if`, despliegue y nombre final del recurso. Repetir `what-if` para observar si existen cambios previstos.
-
-**Precauciones:** `what-if` presenta una predicción y puede generar falsos positivos; no sustituye la validación final. El despliegue consume recursos del laboratorio. Eliminar recursos **solo** siguiendo la política/instrucciones del laboratorio, nunca borrar el grupo de recursos completo sin autorización.
-
-## Referencias
-
-- Qué es Bicep: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/overview
-- Módulos: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/modules
-- Parámetros: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/parameter-files
-- CLI: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/bicep-cli
-- What-if: https://learn.microsoft.com/es-es/azure/azure-resource-manager/bicep/deploy-what-if
+- **Enlace al video:** `https://udlaec-my.sharepoint.com/:v:/g/personal/mike_encalada_udla_edu_ec/IQAnvbifAOifQJ_oHMAqY1lbAQ3HAA92zzHP8WGsRMf_GL0?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=jCC1sb`

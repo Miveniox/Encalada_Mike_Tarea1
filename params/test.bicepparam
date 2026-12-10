@@ -3,4 +3,4 @@ using '../main.bicep'
 param environment = 'test'
 param resourcePrefix = 'stdevops'
 param storageSku = 'Standard_LRS'
-param blobSoftDeleteDays = 14
+param blobSoftDeleteDays = 30
