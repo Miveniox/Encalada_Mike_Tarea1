@@ -21,11 +21,33 @@
         "allowBlobPublicAccess": false,
         "accessTier": "Hot"
       }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-udla-iac-demo/providers/Microsoft.Storage/storageAccounts/stdevops5kb47mzt27ubw/blobServices/default",
+      "type": "Microsoft.Storage/storageAccounts/blobServices",
+      "name": "stdevops5kb47mzt27ubw/default",
+      "apiVersion": "2023-05-01",
+      "properties": {
+        "deleteRetentionPolicy": {
+          "enabled": true,
+          "days": 7
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-udla-iac-demo/providers/Microsoft.Storage/storageAccounts/stdevops5kb47mzt27ubw/blobServices/default/containers/datos-privados",
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "name": "stdevops5kb47mzt27ubw/default/datos-privados",
+      "apiVersion": "2023-05-01",
+      "properties": {
+        "publicAccess": "None"
+      }
     }
   ],
   "diagnostics": [],
   "outputs": {
     "storageAccountId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-udla-iac-demo/providers/Microsoft.Storage/storageAccounts/stdevops5kb47mzt27ubw",
-    "storageAccountName": "stdevops5kb47mzt27ubw"
+    "storageAccountName": "stdevops5kb47mzt27ubw",
+    "containerName": "datos-privados"
   }
 }
