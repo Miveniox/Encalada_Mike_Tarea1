@@ -16,6 +16,16 @@ param resourcePrefix string = 'stdevops'
 @allowed(['Standard_LRS', 'Standard_GRS'])
 param storageSku string = 'Standard_LRS'
 
+@description('Días de retención para Blob Soft Delete.')
+@minValue(1)
+@maxValue(365)
+param blobSoftDeleteDays int
+
+@description('Nombre del contenedor privado de Blob Storage.')
+@minLength(3)
+@maxLength(63)
+param containerName string = 'datos-privados'
+
 var accountName = '${resourcePrefix}${uniqueString(resourceGroup().id, environment)}'
 var labels = {
   proyecto: 'diplomado-devops'
@@ -30,8 +40,11 @@ module storage './modules/storage.bicep' = {
     location: location
     skuName: storageSku
     tags: labels
+    blobSoftDeleteDays: blobSoftDeleteDays
+    containerName: containerName
   }
 }
 
 output storageAccountName string = storage.outputs.storageAccountName
 output storageAccountId string = storage.outputs.storageAccountId
+output containerName string = storage.outputs.containerName
